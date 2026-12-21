@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Samuel Herbert, Industrial Engineering student at the University of Missouri. Data analytics, process automation, and safety systems.">
+<title>Samuel Herbert · Portfolio</title>
+<style>
+  /* Layout concept: single-column editorial scroll: hero, then alternating
+     left/right case-study blocks framed as "live dashboard" screens, each
+     opened with large tabular-mono stat readouts pulled straight from the
+     workbook. Navy ties back to the resume; bronze marks data/attention. */
+  :root{
+    --bg:#E7EDF5;
+    --surface:#FFFFFF;
+    --fg:#171B22;
+    --muted:#5B6472;
+    --accent:#1F3864;
+    --accent-soft:#EDF1F7;
+    --line:#DDE1E7;
+    --gold:#A9792F;
+    --gold-soft:#F6EEDF;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans', -apple-system, sans-serif;
+    --display: 'Fraunces', Georgia, serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#11151D; --surface:#171D28; --fg:#ECEEF2; --muted:#94A1B5;
+      --accent:#7FA0D1; --accent-soft:#1C2838; --line:#2A3342;
+      --gold:#D9A94C; --gold-soft:#2A2114; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#11151D; --surface:#171D28; --fg:#ECEEF2; --muted:#94A1B5;
+    --accent:#7FA0D1; --accent-soft:#1C2838; --line:#2A3342;
+    --gold:#D9A94C; --gold-soft:#2A2114; color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+       line-height:1.55; -webkit-font-smoothing:antialiased;}
+  img{max-width:100%;display:block;}
+  a{color:inherit;}
+  h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;}
+  .wrap{max-width:1080px;margin:0 auto;padding-inline:24px;}
+
+  /* nav */
+  nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;
+      background:color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;}
+  .brand{font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:.01em;}
+  .navlinks{display:flex;gap:28px;font-size:.88rem;}
+  .navlinks a{text-decoration:none;color:var(--muted);padding:6px 0;border-bottom:2px solid transparent;transition:color .15s, border-color .15s;}
+  .navlinks a:hover{color:var(--fg);border-color:var(--gold);}
+  @media (max-width:560px){ .navlinks{gap:16px;font-size:.8rem;} }
+
+  /* hero */
+  header.hero{padding:76px 0 56px;position:relative;overflow:hidden;}
+  .eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+           color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--gold);}
+  .hero h1{font-size:clamp(2.4rem,6vw,4rem);letter-spacing:-.01em;}
+  .hero .role{font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--muted);margin-top:14px;max-width:46ch;}
+  .hero .pitch{margin-top:22px;max-width:60ch;font-size:1.02rem;color:var(--fg);}
+  .contact-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;align-items:center;}
+  .pill{font-family:var(--mono);font-size:.82rem;border:1px solid var(--line);background:var(--surface);
+        padding:8px 14px;border-radius:99px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+        transition:border-color .15s, transform .15s, background .15s;}
+  .pill:hover{border-color:var(--accent);transform:translateY(-1px);}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);}
+  .pill.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500;}
+  .pill.primary .dot{background:#fff;}
+  .pill.primary:hover{background:color-mix(in srgb, var(--accent) 86%, black 14%);transform:translateY(-1px);}
+  .contact-sep{width:1px;height:20px;background:var(--line);margin:0 4px;}
+  @media (max-width:480px){ .contact-sep{display:none;} }
+
+  .grid-fade{position:absolute;inset:0;z-index:-1;opacity:.5;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(ellipse 70% 60% at 30% 0%, black 0%, transparent 70%);
+  }
+
+  /* section headers */
+  .section-head{padding:64px 0 8px;}
+  .section-head .eyebrow{margin-bottom:10px;}
+  .section-head h2{font-size:clamp(1.7rem,3.4vw,2.3rem);}
+  .section-head p{color:var(--muted);max-width:56ch;margin-top:12px;}
+
+  /* project blocks */
+  .project{padding:48px 0;border-top:1px solid var(--line);}
+  .project-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:48px;align-items:start;}
+  .project.reverse .project-grid{grid-template-columns:1.1fr 0.9fr;}
+  .project.reverse .project-media{order:2;}
+  .project.reverse .project-body{order:1;}
+  @media (max-width:860px){
+    .project-grid{grid-template-columns:1fr!important;}
+    .project.reverse .project-media{order:0;}
+    .project.reverse .project-body{order:0;}
+  }
+
+  .tag-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px;}
+  .tag{font-family:var(--mono);font-size:.72rem;background:var(--accent-soft);color:var(--accent);
+       padding:5px 10px;border-radius:6px;letter-spacing:.02em;}
+
+  .project h3{font-size:clamp(1.4rem,2.6vw,1.9rem);margin-bottom:10px;}
+  .project .desc{color:var(--fg);font-size:.98rem;max-width:52ch;}
+  .project .desc + .desc{margin-top:10px;}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:26px 0;
+         border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);}
+  .stat{padding:16px 14px;border-right:1px solid var(--line);}
+  .stat:last-child{border-right:none;}
+  .stat .num{font-family:var(--mono);font-weight:600;font-size:1.3rem;color:var(--accent);
+             font-variant-numeric:tabular-nums;}
+  .stat .lbl{font-size:.72rem;color:var(--muted);margin-top:4px;letter-spacing:.02em;}
+  @media (max-width:480px){ .stats{grid-template-columns:1fr 1fr;} .stat:nth-child(2){border-right:none;} }
+
+  .media-stack{display:flex;flex-direction:column;gap:16px;}
+  .screen{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);
+          box-shadow:0 1px 2px rgba(0,0,0,.04), 0 12px 28px -18px rgba(23,30,45,.35);}
+  .screen .chrome{display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--line);
+                   background:color-mix(in srgb, var(--surface) 92%, var(--fg) 4%);}
+  .chrome .d{width:9px;height:9px;border-radius:50%;background:var(--line);}
+  .chrome .label{margin-left:8px;font-family:var(--mono);font-size:.68rem;color:var(--muted);letter-spacing:.02em;}
+  .screen button.imgbtn{all:unset;display:block;cursor:zoom-in;width:100%;}
+  .screen img{width:100%;height:auto;display:block;}
+
+  .confnote{font-size:.76rem;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin-top:10px;}
+  .confnote .mark{font-family:var(--mono);color:var(--gold);flex-shrink:0;}
+
+  .outcome{display:flex;gap:10px;align-items:flex-start;margin:16px 0;padding:12px 14px;
+           background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:6px;
+           font-size:.88rem;color:var(--fg);}
+  .outcome .ic{font-family:var(--mono);color:var(--gold);flex-shrink:0;font-size:.8rem;margin-top:1px;}
+  .outcome b{color:var(--accent);}
+
+  /* code sample block */
+  .codeblock{grid-column:1 / -1;margin-top:36px;border:1px solid var(--line);border-radius:12px;
+             overflow:hidden;background:var(--surface);}
+  .code-head{padding:20px 22px 2px;}
+  .code-head .eyebrow{margin-bottom:6px;}
+  .code-intro{color:var(--muted);font-size:.86rem;max-width:74ch;margin:4px 0 0;}
+  .code-flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:14px 22px;font-family:var(--mono);font-size:.68rem;}
+  .flowstep{background:var(--accent-soft);color:var(--accent);padding:5px 9px;border-radius:6px;letter-spacing:.01em;}
+  .code-flow .arrow{color:var(--gold);}
+  .codetabs{display:flex;gap:2px;padding:0 16px;border-top:1px solid var(--line);
+            background:color-mix(in srgb, var(--surface) 92%, var(--fg) 4%);overflow-x:auto;}
+  .codetab{all:unset;cursor:pointer;font-family:var(--mono);font-size:.74rem;color:var(--muted);
+           padding:12px 16px;border-bottom:2px solid transparent;white-space:nowrap;}
+  .codetab:hover{color:var(--fg);}
+  .codetab.active{color:var(--accent);border-color:var(--gold);}
+  .codepane{display:none;margin:0;padding:20px 22px;overflow-x:auto;font-family:var(--mono);
+            font-size:.76rem;line-height:1.65;color:var(--fg);
+            background:color-mix(in srgb, var(--surface) 96%, var(--fg) 2%);border-top:1px solid var(--line);}
+  .codepane.active{display:block;}
+  .codepane .cm{color:var(--muted);}
+
+  /* coming soon */
+  .soon{margin:48px 0 0;border:1px dashed var(--line);border-radius:12px;padding:30px;
+        display:flex;gap:18px;align-items:center;color:var(--muted);}
+  .soon .icon{font-family:var(--mono);font-size:1.4rem;color:var(--gold);flex-shrink:0;}
+  .soon strong{color:var(--fg);}
+
+  /* more work */
+  .more{margin-top:72px;}
+  .more .section-head{margin-bottom:30px;}
+  .grouphead{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;
+             color:var(--gold);margin:34px 0 14px;display:flex;align-items:center;gap:10px;}
+  .grouphead::after{content:"";flex:1;height:1px;background:var(--line);}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;}
+  .mcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 22px 18px;}
+  .mcard h4{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0 0 8px;text-wrap:balance;}
+  .mcard p{margin:0;color:var(--fg);font-size:.94rem;}
+  .mcard p + p{margin-top:8px;color:var(--muted);}
+  .mcard .tag-row{margin:14px 0 0;}
+  .mcard .meta{font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;color:var(--muted);margin-bottom:8px;}
+
+  /* about / footer */
+  footer{border-top:1px solid var(--line);margin-top:70px;padding:50px 0 60px;}
+  .about-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;}
+  @media (max-width:760px){ .about-grid{grid-template-columns:1fr;} }
+  footer h2{font-size:1.5rem;margin-bottom:14px;}
+  footer p{color:var(--muted);max-width:60ch;}
+  footer p + p{margin-top:14px;}
+  .fact-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+  .pill.static{cursor:default;}
+  .pill.static:hover{border-color:var(--line);transform:none;}
+  .cred-block{margin-top:26px;padding-top:24px;border-top:1px solid var(--line);}
+  .subhead{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;
+           color:var(--gold);margin:0 0 10px;}
+  .cred-block .fact-row{margin-top:0;margin-bottom:18px;}
+  .cred-block .fact-row:last-child{margin-bottom:0;}
+  .skill-group{margin-bottom:14px;}
+  .skill-group:last-child{margin-bottom:0;}
+  .skill-label{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;
+               color:var(--muted);margin-bottom:8px;}
+  .skill-group .fact-row{margin-bottom:0;}
+  .foot-col h4{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;
+               color:var(--gold);margin:0 0 12px;}
+  .foot-col .pill{margin-bottom:8px;}
+  .foot-photo{width:208px;max-width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;
+              border:1px solid var(--line);margin-bottom:22px;
+              box-shadow:0 1px 2px rgba(0,0,0,.04), 0 12px 24px -16px rgba(23,30,45,.35);}
+  .finePrint{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+             font-size:.76rem;color:var(--muted);}
+
+  /* lightbox */
+  .lightbox{position:fixed;inset:0;background:rgba(10,13,18,.82);display:none;align-items:center;
+            justify-content:center;padding:28px;z-index:100;}
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:100%;max-height:90vh;border-radius:8px;box-shadow:0 30px 60px rgba(0,0,0,.5);}
+  .lightbox .closebtn{position:absolute;top:18px;right:22px;font-family:var(--mono);color:#fff;
+                       background:rgba(255,255,255,.12);border:none;border-radius:8px;padding:8px 12px;
+                       cursor:pointer;font-size:.8rem;}
+
+  @media (prefers-reduced-motion:no-preference){
+    .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s ease;}
+    .reveal.in{opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">Samuel Herbert</div>
+    <div class="navlinks">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="grid-fade"></div>
+  <div class="wrap">
+    <div class="eyebrow">Industrial Engineering · Data, Safety &amp; Process Systems</div>
+    <h1>Building the systems<br>behind the decision.</h1>
+    <p class="role">Industrial Engineering student at the University of Missouri, graduating December 2027, focused on data analytics, process automation, and safety and operational systems.</p>
+    <p class="pitch">I build data pipelines, dashboards, safety plans, and training programs that turn raw operational data and dense requirements into something a crew, a dispatcher, or an auditor can actually use. Since May 2026 I have worked in health, safety, and compliance at a heavy civil construction company, and the three projects below are sanitized versions of real systems I built and still maintain there.</p>
+    <div class="contact-row">
+      <a class="pill primary" href="resume/Samuel_Herbert_Resume.pdf" target="_blank" rel="noopener"><span class="dot"></span>View Resume</a>
+      <a class="pill" href="https://linkedin.com/in/samuelherbert3" target="_blank" rel="noopener"><span class="dot"></span>LinkedIn</a>
+      <a class="pill" href="mailto:se.herbert@outlook.com"><span class="dot"></span>Email</a>
+      <span class="contact-sep"></span>
+      <a class="pill" href="tel:+14173662315"><span class="dot"></span>(417) 366-2315</a>
+    </div>
+  </div>
+</header>
+
+<main id="work">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Selected work</div>
+      <h2>From raw data to operational decisions</h2>
+      <p>Each project below started as a messy manual process or a raw data export. I own the full pipeline: import, validation, logic, and the dashboard a non-technical team actually uses.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="project reveal" id="proj-fleet">
+      <div class="project-grid">
+        <div class="project-body">
+          <div class="eyebrow">Fuel &amp; fleet analytics</div>
+          <h3>Fleet Fuel Analytics</h3>
+          <p class="desc"><b>Problem:</b> the monthly fuel-card export was a flat, error-prone file with no way to catch bad entries or compare performance across drivers, vehicles, or branches.</p>
+          <p class="desc"><b>System:</b> a repeatable Power Query pipeline that ingests each month's export, cleans and validates it automatically, flags data-entry errors before they reach the model, and computes true MPG only on clean rows.</p>
+          <p class="desc"><b>Approach:</b> Power Query handles the ETL and validation layer; Excel formulas drive the scoring logic; native charts surface trends at the driver, vehicle, and branch level. The whole report refreshes in one click instead of a manual rebuild, and surfaces discrepancies the previous process missed.</p>
+          <div class="tag-row">
+            <span class="tag">Power Query</span>
+            <span class="tag">Data validation</span>
+            <span class="tag">Excel modeling</span>
+            <span class="tag">Fleet analytics</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="num">$400K+</div><div class="lbl">fuel spend tracked</div></div>
+            <div class="stat"><div class="num">3,990</div><div class="lbl">transactions processed</div></div>
+            <div class="stat"><div class="num">92</div><div class="lbl">drivers scored</div></div>
+          </div>
+          <div class="confnote"><span class="mark">▸</span> Figures and names shown are from an employer-approved, de-identified demo copy. Real company and driver data has been altered to protect confidentiality.</div>
+        </div>
+        <div class="project-media">
+          <div class="media-stack">
+            <div class="screen">
+              <div class="chrome"><span class="d"></span><span class="d"></span><span class="d"></span><span class="label">Home · Executive Summary</span></div>
+              <button class="imgbtn" data-full="images/fleet-home.png"><img src="images/fleet-home.png" alt="Fleet Fuel Analytics executive dashboard with headline numbers and trend charts" loading="lazy"></button>
+            </div>
+            <div class="screen">
+              <div class="chrome"><span class="d"></span><span class="d"></span><span class="d"></span><span class="label">By Branch</span></div>
+              <button class="imgbtn" data-full="images/fleet-branch.png"><img src="images/fleet-branch.png" alt="Fleet spend and MPG broken out by branch with conditional formatting" loading="lazy"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="project reverse reveal" id="proj-driverq">
+      <div class="project-grid">
+        <div class="project-media">
+          <div class="media-stack">
+            <div class="screen">
+              <div class="chrome"><span class="d"></span><span class="d"></span><span class="d"></span><span class="label">Dashboard · Live KPIs</span></div>
+              <button class="imgbtn" data-full="images/driverq-dashboard.png"><img src="images/driverq-dashboard.png" alt="Driver Qualification dashboard with readiness KPIs and charts" loading="lazy"></button>
+            </div>
+            <div class="screen">
+              <div class="chrome"><span class="d"></span><span class="d"></span><span class="d"></span><span class="label">Home</span></div>
+              <button class="imgbtn" data-full="images/driverq-home.png"><img src="images/driverq-home.png" alt="Driver Qualification home screen with summary tiles" loading="lazy"></button>
+            </div>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="eyebrow">FMCSA / driver compliance · flagship project</div>
+          <h3>Driver Qualification Tracker</h3>
+          <p class="desc"><b>Problem:</b> CDL, Non-CDL, and Non-CMV drivers each carry their own stack of qualification documents, and dispatch and safety were reviewing them spreadsheet by spreadsheet with no single source of truth.</p>
+          <p class="desc"><b>System:</b> a document-level readiness system that rolls up every driver's documents into one dispatch-ready / not-ready call, using business rules informed by applicable FMCSA, OSHA, and MSHA requirements rather than acting as a legal compliance determination.</p>
+          <p class="desc"><b>Approach:</b> Power Query handles the data modeling layer underneath the rules engine. On top of it, a Power Automate flow watches for a dropped compliance export and triggers two Office Scripts end to end: one parses and loads the data and the other builds the weekly compliance summary email, so the safety team's report arrives automatically, with no manual copy-paste.</p>
+          <div class="outcome"><span class="ic">▸</span><span>Replaced spreadsheet-by-spreadsheet document review with a single centralized, rules-based readiness view the safety team checks before every dispatch and audit.</span></div>
+          <div class="tag-row">
+            <span class="tag">Power Query</span>
+            <span class="tag">Power Automate</span>
+            <span class="tag">Office Scripts (TypeScript)</span>
+            <span class="tag">Rules-based scoring</span>
+            <span class="tag">FMCSA / OSHA / MSHA</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="num">1,696</div><div class="lbl">drivers tracked</div></div>
+            <div class="stat"><div class="num">89.6%</div><div class="lbl">dispatch ready</div></div>
+            <div class="stat"><div class="num">11,902</div><div class="lbl">documents rolled up</div></div>
+          </div>
+          <div class="confnote"><span class="mark">▸</span> Figures and names shown are from an employer-approved, de-identified demo copy. Real company and driver data has been altered to protect confidentiality.</div>
+        </div>
+      </div>
+
+      <div class="codeblock reveal">
+        <div class="code-head">
+          <div class="eyebrow">Office Scripts (TypeScript)</div>
+          <p class="code-intro">Condensed excerpts from the two scripts behind the automation, run through a Power Automate flow. A third script, <code>UpdateData</code>, gives the safety team a manual override to force the same refresh on demand, without waiting for the scheduled drop.</p>
+        </div>
+        <div class="code-flow">
+          <span class="flowstep">File dropped</span><span class="arrow">→</span>
+          <span class="flowstep">Office Script parses &amp; loads</span><span class="arrow">→</span>
+          <span class="flowstep">Queries refresh, Dashboard recalculates</span><span class="arrow">→</span>
+          <span class="flowstep">Office Script builds HTML summary</span><span class="arrow">→</span>
+          <span class="flowstep">Power Automate sends email</span>
+        </div>
+        <div class="codetabs">
+          <button class="codetab active" data-tab="import">ImportFromCSV.ts</button>
+          <button class="codetab" data-tab="email">BuildEmailPackage.ts</button>
+        </div>
+        <pre class="codepane active" data-pane="import"><code><span class="cm">// Power Automate passes the dropped file's raw text in as csvText.
+// This script parses it myself: handles quoted fields, embedded
+// commas, and multi-line notes that Power Automate can't parse
+// reliably, then loads it, refreshes every query, and stamps
+// the Dashboard with a refresh time.</span>
+function main(workbook: ExcelScript.Workbook, csvText: string) {
+  const COL_COUNT = 15;
+  const PN_COL_INDEX = 4;  <span class="cm">// Person Number is the 5th field</span>
+  const table = workbook.getTable("tblImport");
+
+  const rows = parseCsv(csvText);
+  const body: (string | number | boolean)[][] = [];
+  for (let i = 1; i < rows.length; i++) {  <span class="cm">// drop the file's header row</span>
+    const r = rows[i];
+    const fixed = [];
+    for (let c = 0; c < COL_COUNT; c++) fixed.push(c < r.length ? r[c] : "");
+    if (fixed[PN_COL_INDEX]) body.push(fixed);  <span class="cm">// keep rows with a Person Number</span>
+  }
+
+  <span class="cm">// ...write body into tblImport, resize the table, then:</span>
+  workbook.refreshAllDataConnections();
+  workbook.getApplication().calculate(ExcelScript.CalculationType.full);
+
+  const dash = workbook.getWorksheet("Dashboard");
+  dash.getRange("B3").setValue("Last Refresh: " + new Date().toLocaleString());
+}
+
+<span class="cm">// Minimal RFC-4180 CSV parser: handles quotes, commas, and
+// newlines embedded inside a single field (Power Automate's own
+// CSV step silently mangles these).</span>
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let field = "", row: string[] = [], inQuotes = false;
+  const s = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inQuotes) {
+      if (ch === '"') { if (s[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
+      else field += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ",") { row.push(field); field = ""; }
+      else if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else field += ch;
+    }
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}</code></pre>
+        <pre class="codepane" data-pane="email"><code><span class="cm">// Reads the header info, narrative, and driver roster off the
+// "Email Export" sheet, HTML-encodes every cell, and builds the
+// formatted table. Power Automate takes the returned object
+// and sends the email, no manual copy-paste into Outlook.</span>
+function main(workbook: ExcelScript.Workbook): EmailPackage {
+  const ws = workbook.getWorksheet("Email Export");
+  const to = ws.getRange("B4").getText();
+  const subject = ws.getRange("B6").getText();
+  const driverCount = Number(ws.getRange("B7").getValue());
+
+  const roster = ws.getRangeByIndexes(13, 0, driverCount, 5).getTexts();
+
+  const encode = (v: string) => v
+    .replace(/&amp;/g, "&amp;amp;").replace(/&lt;/g, "&amp;lt;")
+    .replace(/&gt;/g, "&amp;gt;").replace(/"/g, "&amp;quot;");
+
+  const rows = roster.map(r => `
+    &lt;tr&gt;
+      &lt;td style="padding:8px;border:1px solid #d9d9d9;"&gt;${encode(r[0])}&lt;/td&gt;
+      &lt;td style="padding:8px;border:1px solid #d9d9d9;"&gt;${encode(r[1])}&lt;/td&gt;
+      &lt;td style="padding:8px;border:1px solid #d9d9d9;"&gt;${encode(r[2])}&lt;/td&gt;
+      &lt;td style="padding:8px;border:1px solid #d9d9d9;"&gt;${encode(r[3])}&lt;/td&gt;
+      &lt;td style="padding:8px;border:1px solid #d9d9d9;"&gt;${encode(r[4])}&lt;/td&gt;
+    &lt;/tr&gt;`).join("");
+
+  const htmlBody = `&lt;div style="font-family:Arial,sans-serif;font-size:11pt;"&gt;
+      &lt;table style="width:100%;border-collapse:collapse;"&gt;...${rows}...&lt;/table&gt;
+    &lt;/div&gt;`;
+
+  return { to, cc: ws.getRange("B5").getText(), subject, htmlBody, driverCount };
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="project reveal" id="proj-training">
+      <div class="project-grid">
+        <div class="project-body">
+          <div class="eyebrow">Workforce training &amp; qualification systems</div>
+          <h3>Training Qualification Passport</h3>
+          <p class="desc"><b>Problem:</b> training requirements lived in scattered documents with no structured view of which role needs which training, or which employees were actually qualified for theirs.</p>
+          <p class="desc"><b>System:</b> a hierarchical workforce model (branch → job family → job profile) that distinguishes required from recommended training and cross-references it against OSHA, FMCSA, MSHA, and ANSI standards, so any employee's qualification status is a lookup instead of a manual assembly job.</p>
+          <p class="desc"><b>Approach:</b> a resolved lookup engine built in Excel. Select a branch, job family, and job profile, and it resolves that employee's full assigned-training list, completion status, and completion percentage automatically. It's less a dashboard and more a workforce qualification system that makes training requirements easier to manage company-wide.</p>
+          <div class="outcome"><span class="ic">▸</span><span>Gave the company a single, role-based view of training requirements and qualification status, in place of ad hoc, document-by-document lookups.</span></div>
+          <div class="tag-row">
+            <span class="tag">Excel data modeling</span>
+            <span class="tag">Lookup engine</span>
+            <span class="tag">Regulatory mapping</span>
+            <span class="tag">Training compliance</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="num">1,991</div><div class="lbl">employees covered</div></div>
+            <div class="stat"><div class="num">4,073</div><div class="lbl">job-to-training assignments mapped</div></div>
+            <div class="stat"><div class="num">115</div><div class="lbl">active training courses</div></div>
+          </div>
+          <div class="confnote"><span class="mark">▸</span> Figures and names shown are from an employer-approved, de-identified demo copy. Real company and employee data has been altered to protect confidentiality.</div>
+        </div>
+        <div class="project-media">
+          <div class="media-stack">
+            <div class="screen">
+              <div class="chrome"><span class="d"></span><span class="d"></span><span class="d"></span><span class="label">Home · At a Glance</span></div>
+              <button class="imgbtn" data-full="images/passport-home.png"><img src="images/passport-home.png" alt="Training Qualification Passport home dashboard with workforce stats and charts" loading="lazy"></button>
+            </div>
+            <div class="screen">
+              <div class="chrome"><span class="d"></span><span class="d"></span><span class="d"></span><span class="label">Employee Passport</span></div>
+              <button class="imgbtn" data-full="images/passport-employee.png"><img src="images/passport-employee.png" alt="Employee Passport lookup showing one employee's assigned training and completion status" loading="lazy"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="more reveal">
+      <div class="section-head">
+        <div class="eyebrow">More work</div>
+        <h2>Beyond the dashboards: safety programs and engineering projects</h2>
+        <p>These are described in general terms and have no screenshots, since they involve internal documents. Happy to talk through any of them.</p>
+      </div>
+
+      <div class="grouphead">Analytics &amp; automation</div>
+      <div class="mgrid">
+        <div class="mcard">
+          <h4>Weekly Hours-of-Service Report</h4>
+          <p>A weekly Hours-of-Service violations report built from Samsara telematics exports. It separates true clock violations from items that only need review, color-codes each violation type, tracks trends week over week, and keeps branch contact lists so follow-up reaches the right people.</p>
+          <p>It refreshes itself every Monday morning when the new export lands.</p>
+          <div class="tag-row"><span class="tag">Samsara data</span><span class="tag">Trend tracking</span><span class="tag">Weekly auto-refresh</span></div>
+        </div>
+        <div class="mcard">
+          <h4>Training Matrix &amp; Catalog Restructure</h4>
+          <p>Restructured a 229-training, 23-job-family compliance matrix into a 43-group framework with more than 100 trainings mapped to OSHA, FMCSA, and MSHA citations. Then reorganized a 329-record training catalog into a four-level competency system.</p>
+          <div class="tag-row"><span class="tag">Regulatory mapping</span><span class="tag">Data restructuring</span><span class="tag">Training compliance</span></div>
+        </div>
+      </div>
+
+      <div class="grouphead">Safety programs</div>
+      <div class="mgrid">
+        <div class="mcard">
+          <h4>Energy-Based Safety Training</h4>
+          <p>Training modules built around an eight-category high-energy hazard wheel, each with a presentation, instructor guide, and knowledge check. The material draws on Hallowell's <em>Energy-Based Safety</em> and focuses on recognizing the hazards behind serious injuries and fatalities, and the controls that stop them.</p>
+          <p>I also worked on a rebuilt Task Hazard Analysis form tied to the same energy categories, and wrote a plain-language guide for classifying safety events.</p>
+          <div class="tag-row"><span class="tag">Instructional design</span><span class="tag">SIF prevention</span><span class="tag">Hazard recognition</span></div>
+        </div>
+        <div class="mcard">
+          <h4>Site-Specific Safety Plans</h4>
+          <p>Wrote a full site-specific safety plan for a construction project, then adapted it for a second project where the company serves as construction manager, working from the owner's contract requirements. Another plan is in progress.</p>
+          <div class="tag-row"><span class="tag">OSHA 29 CFR 1926</span><span class="tag">Safety planning</span><span class="tag">Technical writing</span></div>
+        </div>
+        <div class="mcard">
+          <h4>New-Hire Safety Orientation</h4>
+          <p>Condensed a 138-slide safety orientation into focused day-one and policies-and-tools decks, and began reworking the full orientation around the same hazard wheel.</p>
+          <div class="tag-row"><span class="tag">Training design</span><span class="tag">Onboarding</span></div>
+        </div>
+      </div>
+
+      <div class="grouphead">Coursework &amp; research</div>
+      <div class="mgrid">
+        <div class="mcard">
+          <div class="meta">ISE 4280 · Discrete Event Systems Simulation</div>
+          <h4>Truck Loading &amp; Outbound Weighing Simulation</h4>
+          <p>A FlexSim model of truck loading and outbound weighing at an aggregate production facility, built from 121 truck observations I collected on site. The goal was to understand truck turnaround time and find where trucks wait.</p>
+          <div class="tag-row"><span class="tag">FlexSim</span><span class="tag">Field data collection</span><span class="tag">Excel</span></div>
+        </div>
+        <div class="mcard">
+          <div class="meta">ISE 3810 · Ergonomics</div>
+          <h4>AI Decision-Support Reliability &amp; Automation Bias</h4>
+          <p>A two-person human-factors study of how AI reliability affects decision accuracy, decision time, trust, and automation bias, including how readily people accept an incorrect AI recommendation in an industrial inspection task.</p>
+          <div class="tag-row"><span class="tag">Human factors</span><span class="tag">Experiment design</span><span class="tag">Statistical analysis</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</main>
+
+<footer id="about">
+  <div class="wrap">
+    <div class="about-grid">
+      <div>
+        <div class="eyebrow">About</div>
+        <h2>Beyond the dashboards</h2>
+        <p>I'm an Industrial Engineering student who likes figuring out why systems work, where they break down, and how they can be improved. That interest has pulled me toward data, automation, and AI, especially as those tools become more important across engineering and operations.</p>
+        <p>So far, I've worked across manufacturing, health and safety, and data analytics while working full-time through college. My work at a heavy civil construction company started with dashboards and grew into safety plans and training programs, and I'm still exploring where I want to specialize. What I keep coming back to is work that combines problem-solving, data, and real operational impact.</p>
+        <p>Outside of work and school, I enjoy reading, golf, traveling, watching sports, and falling down the occasional rabbit hole on whatever subject catches my attention that week.</p>
+        <div class="fact-row">
+          <span class="pill static"><span class="dot"></span>First-generation college student</span>
+          <span class="pill static"><span class="dot"></span>Working full-time throughout college</span>
+          <span class="pill static"><span class="dot"></span>Dean's List</span>
+          <span class="pill static"><span class="dot"></span>Manage a team of about 45 at Midway Golf &amp; Games</span>
+          <span class="pill static"><span class="dot"></span>Columbia, MO</span>
+          <span class="pill static"><span class="dot"></span>Engineering Club, University of Missouri</span>
+        </div>
+        <div class="cred-block">
+          <h4 class="subhead">Certifications</h4>
+          <div class="fact-row">
+            <span class="pill static"><span class="dot"></span>OSHA 30 General Industry</span>
+            <span class="pill static"><span class="dot"></span>OSHA 10 General Industry</span>
+            <span class="pill static"><span class="dot"></span>OSHA 10 Construction</span>
+            <span class="pill static"><span class="dot"></span>Lean Six Sigma Green Belt (In Progress)</span>
+          </div>
+          <h4 class="subhead">Technical Skills</h4>
+          <div class="skill-group">
+            <div class="skill-label">Data &amp; Analytics</div>
+            <div class="fact-row">
+              <span class="pill static"><span class="dot"></span>Excel</span>
+              <span class="pill static"><span class="dot"></span>Power BI</span>
+              <span class="pill static"><span class="dot"></span>Power Query</span>
+              <span class="pill static"><span class="dot"></span>Python</span>
+              <span class="pill static"><span class="dot"></span>MATLAB</span>
+              <span class="pill static"><span class="dot"></span>HTML / CSS / JavaScript</span>
+              <span class="pill static"><span class="dot"></span>Statistical analysis</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-label">Engineering &amp; Simulation</div>
+            <div class="fact-row">
+              <span class="pill static"><span class="dot"></span>FlexSim</span>
+              <span class="pill static"><span class="dot"></span>Arena Simulation</span>
+              <span class="pill static"><span class="dot"></span>SolidWorks</span>
+              <span class="pill static"><span class="dot"></span>AutoCAD</span>
+              <span class="pill static"><span class="dot"></span>Autodesk</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-label">Automation &amp; Productivity</div>
+            <div class="fact-row">
+              <span class="pill static"><span class="dot"></span>Power Automate</span>
+              <span class="pill static"><span class="dot"></span>Office Scripts (TypeScript)</span>
+              <span class="pill static"><span class="dot"></span>Microsoft 365</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-label">EHS &amp; Compliance</div>
+            <div class="fact-row">
+              <span class="pill static"><span class="dot"></span>OSHA 29 CFR 1926</span>
+              <span class="pill static"><span class="dot"></span>FMCSA 49 CFR</span>
+              <span class="pill static"><span class="dot"></span>MSHA 30 CFR Part 46</span>
+              <span class="pill static"><span class="dot"></span>Site-specific safety planning</span>
+              <span class="pill static"><span class="dot"></span>Energy-based safety</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot-col" id="contact">
+        <img class="foot-photo" src="images/headshot.png" alt="Portrait of Samuel Herbert" loading="lazy">
+        <h4>Get in touch</h4>
+        <a class="pill primary" href="resume/Samuel_Herbert_Resume.pdf" target="_blank" rel="noopener"><span class="dot"></span>View Resume</a><br>
+        <a class="pill" href="mailto:se.herbert@outlook.com"><span class="dot"></span>se.herbert@outlook.com</a><br>
+        <a class="pill" href="tel:+14173662315"><span class="dot"></span>(417) 366-2315</a><br>
+        <a class="pill" href="https://linkedin.com/in/samuelherbert3" target="_blank" rel="noopener"><span class="dot"></span>LinkedIn</a>
+      </div>
+    </div>
+    <div class="finePrint">All dashboards shown are sanitized, employer-approved demo versions built for portfolio use. Company names, personal names, and figures are altered and do not reflect real clients, coworkers, or financials. The shorter write-ups under "More work" describe projects in general terms and leave out internal details. Nothing here discloses confidential or proprietary information.</div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox">
+  <button class="closebtn" id="lbClose">Close ✕</button>
+  <img id="lbImg" src="" alt="Expanded dashboard screenshot">
+</div>
+
+<script>
+  // lightbox
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  document.querySelectorAll('.imgbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      lbImg.src = btn.getAttribute('data-full');
+      lb.classList.add('open');
+    });
+  });
+  document.getElementById('lbClose').addEventListener('click', function(){ lb.classList.remove('open'); });
+  lb.addEventListener('click', function(e){ if(e.target === lb) lb.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') lb.classList.remove('open'); });
+
+  // code sample tabs
+  document.querySelectorAll('.codeblock').forEach(function(block){
+    var tabs = block.querySelectorAll('.codetab');
+    var panes = block.querySelectorAll('.codepane');
+    tabs.forEach(function(tab){
+      tab.addEventListener('click', function(){
+        tabs.forEach(function(t){ t.classList.remove('active'); });
+        panes.forEach(function(p){ p.classList.remove('active'); });
+        tab.classList.add('active');
+        block.querySelector('.codepane[data-pane="'+tab.dataset.tab+'"]').classList.add('active');
+      });
+    });
+  });
+
+  // reveal on scroll
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+</script>
+</body>
+</html>
